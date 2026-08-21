@@ -43,6 +43,18 @@ class TRAKERequest(BaseModel):
     top_k: Optional[int] = 100
 
 
+class QARequest(BaseModel):
+    query: str
+    question: Optional[str] = ""
+    answer: Optional[str] = ""
+    top_k: Optional[int] = 100
+
+
+class ExportRequest(BaseModel):
+    query_type: str
+    results: List[Dict[str, Any]]
+
+
 class EvalRequest(BaseModel):
     query_type: str
     submissions: List[Dict[str, Any]]
@@ -69,6 +81,19 @@ def search_trake(req: TRAKERequest):
     if not req.events:
         raise HTTPException(status_code=400, detail="Event list cannot be empty")
     return engine.search_trake(req.events, top_k=req.top_k)
+
+
+@app.post("/api/search/qa")
+def search_qa(req: QARequest):
+    if not req.query and not req.question:
+        raise HTTPException(status_code=400, detail="Query or question must be provided")
+    return engine.search_qa(req.query, question=req.question, answer=req.answer, top_k=req.top_k)
+
+
+@app.post("/api/export/submission")
+def export_submission(req: ExportRequest):
+    csv_content = AICSearchEngine.format_submission_csv(req.results, query_type=req.query_type)
+    return {"query_type": req.query_type, "count": len(req.results[:100]), "csv": csv_content}
 
 
 @app.post("/api/evaluate")

@@ -157,6 +157,33 @@ class AICSearchEngine:
             "results": video_trake_scores[:top_k]
         }
 
+    def search_qa(self, query_text: str, question: str = "", answer: str = "", top_k: int = 100):
+        combined = f"{query_text} {question}".strip()
+        kis_res = self.search_textual_kis(combined, top_k=top_k)
+        for item in kis_res["results"]:
+            item["answer"] = answer
+        kis_res["question"] = question
+        kis_res["answer"] = answer
+        return kis_res
+
+    @staticmethod
+    def format_submission_csv(results: list, query_type: str = "textual_kis") -> str:
+        lines = []
+        for item in results[:100]:
+            v_id = item.get("video_id", "")
+            if query_type == "textual_kis":
+                f_idx = item.get("frame_idx", 0)
+                lines.append(f"{v_id},{f_idx}")
+            elif query_type == "qa":
+                f_idx = item.get("frame_idx", 0)
+                ans = item.get("answer", "")
+                lines.append(f"{v_id},{f_idx},{ans}")
+            elif query_type == "trake":
+                frames = item.get("selected_frames", [])
+                frames_str = ",".join(str(f) for f in frames)
+                lines.append(f"{v_id},{frames_str}")
+        return "\n".join(lines)
+
     @staticmethod
     def calculate_r_score(item: dict, ground_truth: dict, query_type: str = "textual_kis") -> float:
         gt_video = ground_truth.get("video_id")

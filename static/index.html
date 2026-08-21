@@ -42,7 +42,6 @@
                 radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 45%);
         }
 
-        /* Navbar */
         header {
             border-bottom: 1px solid var(--border-color);
             background: rgba(18, 24, 36, 0.7);
@@ -121,7 +120,6 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Container */
         .container {
             max-width: 1280px;
             margin: 0 auto;
@@ -130,13 +128,13 @@
             width: 100%;
         }
 
-        /* Navigation Tabs */
         .tabs {
             display: flex;
             gap: 8px;
             margin-bottom: 24px;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 12px;
+            overflow-x: auto;
         }
 
         .tab-btn {
@@ -152,6 +150,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
         }
 
         .tab-btn:hover {
@@ -166,7 +165,6 @@
             box-shadow: 0 4px 12px rgba(6, 182, 212, 0.1);
         }
 
-        /* Search Panel */
         .search-panel {
             background: var(--surface-card);
             border: 1px solid var(--border-color);
@@ -220,6 +218,22 @@
             box-shadow: 0 6px 20px rgba(6, 182, 212, 0.3);
         }
 
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
         .translation-badge {
             margin-top: 12px;
             font-size: 13px;
@@ -235,7 +249,6 @@
             font-style: italic;
         }
 
-        /* Results Grid */
         .results-header {
             display: flex;
             justify-content: space-between;
@@ -247,6 +260,9 @@
             font-size: 18px;
             font-weight: 700;
             font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .latency-tag {
@@ -345,7 +361,6 @@
             font-weight: 600;
         }
 
-        /* Evaluation Section */
         .eval-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -411,7 +426,6 @@
             color: var(--accent-cyan);
         }
 
-        /* Loading Spinner */
         .loading-spinner {
             text-align: center;
             padding: 40px;
@@ -419,7 +433,6 @@
             font-weight: 600;
         }
 
-        /* TRAKE inputs */
         .trake-inputs {
             display: flex;
             flex-direction: column;
@@ -438,6 +451,46 @@
             font-weight: 700;
             color: var(--accent-cyan);
             width: 24px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-body {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-textarea {
+            width: 100%;
+            height: 240px;
+            background: rgba(9, 13, 22, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            resize: none;
+            margin-top: 12px;
+            margin-bottom: 16px;
         }
     </style>
 </head>
@@ -462,10 +515,11 @@
     <div class="container">
         <!-- Tabs -->
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('kis')">🔍 Textual KIS Search</button>
-            <button class="tab-btn" onclick="switchTab('trake')">⏱️ TRAKE Alignment</button>
-            <button class="tab-btn" onclick="switchTab('eval')">📊 Evaluation Metric Simulator</button>
-            <button class="tab-btn" onclick="switchTab('info')">📖 Challenge Rules & Data</button>
+            <button class="tab-btn active" onclick="switchTab('kis', event)">🔍 Textual KIS Search</button>
+            <button class="tab-btn" onclick="switchTab('qa', event)">❓ Q&A Search</button>
+            <button class="tab-btn" onclick="switchTab('trake', event)">⏱️ TRAKE Alignment</button>
+            <button class="tab-btn" onclick="switchTab('eval', event)">📊 Evaluation Metric Simulator</button>
+            <button class="tab-btn" onclick="switchTab('info', event)">📖 Challenge Rules & Data</button>
         </div>
 
         <!-- TAB 1: Textual KIS Search -->
@@ -482,7 +536,10 @@
             </div>
 
             <div class="results-header">
-                <div class="results-title">Kết Quả Truy Xuất (Top Ranked Frames)</div>
+                <div class="results-title">
+                    <span>Kết Quả Truy Xuất (Top Ranked Frames)</span>
+                    <button class="btn-secondary" onclick="exportCSV('textual_kis')">📥 Xuất File CSV Nộp BTC (Top 100)</button>
+                </div>
                 <div class="latency-tag" id="kisLatency">-- ms</div>
             </div>
 
@@ -491,7 +548,42 @@
             </div>
         </div>
 
-        <!-- TAB 2: TRAKE Event Alignment -->
+        <!-- TAB 2: Q&A Search -->
+        <div id="tab-qa" class="tab-content" style="display: none;">
+            <div class="search-panel">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div>
+                        <label style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Mô tả ngữ cảnh video (Query Text):</label>
+                        <input type="text" id="qaQuery" class="search-input" style="width: 100%; margin-top: 4px;" value="bữa tiệc đông người">
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <div style="flex: 2;">
+                            <label style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Câu hỏi thị giác (Question):</label>
+                            <input type="text" id="qaQuestion" class="search-input" style="width: 100%; margin-top: 4px;" value="người phụ nữ mặc váy đỏ đang cầm ly màu gì?">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Đáp án dự đoán (Answer):</label>
+                            <input type="text" id="qaAnswer" class="search-input" style="width: 100%; margin-top: 4px;" value="màu xanh">
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="align-self: flex-start; margin-top: 8px;" onclick="performQA()">Truy Xuất Q&A</button>
+                </div>
+            </div>
+
+            <div class="results-header">
+                <div class="results-title">
+                    <span>Kết Quả Q&A (Top Ranked & Answered)</span>
+                    <button class="btn-secondary" onclick="exportCSV('qa')">📥 Xuất File CSV Nộp BTC (Top 100)</button>
+                </div>
+                <div class="latency-tag" id="qaLatency">-- ms</div>
+            </div>
+
+            <div class="results-grid" id="qaResultsGrid">
+                <!-- Dynamic QA cards -->
+            </div>
+        </div>
+
+        <!-- TAB 3: TRAKE Event Alignment -->
         <div id="tab-trake" class="tab-content" style="display: none;">
             <div class="search-panel">
                 <h3 style="margin-bottom: 12px; font-family: 'Outfit', sans-serif;">Nhập Chuỗi Sự Kiện Theo Thời Gian (TRAKE Query)</h3>
@@ -516,7 +608,10 @@
             </div>
 
             <div class="results-header">
-                <div class="results-title">Kết Quả Căn Chỉnh Khoảnh Khắc TRAKE</div>
+                <div class="results-title">
+                    <span>Kết Quả Căn Chỉnh Khoảnh Khắc TRAKE</span>
+                    <button class="btn-secondary" onclick="exportCSV('trake')">📥 Xuất File CSV Nộp BTC (Top 100)</button>
+                </div>
                 <div class="latency-tag" id="trakeLatency">-- ms</div>
             </div>
 
@@ -525,27 +620,27 @@
             </div>
         </div>
 
-        <!-- TAB 3: Evaluation Metric Simulator -->
+        <!-- TAB 4: Evaluation Metric Simulator -->
         <div id="tab-eval" class="tab-content" style="display: none;">
             <div class="eval-container">
                 <div class="eval-box">
                     <div class="eval-title">Giả Lập Thử Đáp Án (Ground Truth)</div>
                     <div style="margin-bottom: 12px;">
                         <label style="font-size: 13px; color: var(--text-secondary);">Loại truy vấn:</label>
-                        <select id="evalQueryType" class="search-input" style="padding: 8px 12px; margin-top: 4px;" onchange="updateEvalInputs()">
+                        <select id="evalQueryType" class="search-input" style="padding: 8px 12px; margin-top: 4px;">
                             <option value="textual_kis">Textual KIS (video_id + frame_range)</option>
                             <option value="qa">Q&A (video_id + frame_range + answer)</option>
                         </select>
                     </div>
                     <div style="margin-bottom: 12px;">
                         <label style="font-size: 13px; color: var(--text-secondary);">Ground Truth Video ID:</label>
-                        <input type="text" id="evalGtVideo" class="search-input" style="padding: 8px 12px; margin-top: 4px;" value="L21_V023">
+                        <input type="text" id="evalGtVideo" class="search-input" style="padding: 8px 12px; margin-top: 4px;" value="L21_V030">
                     </div>
                     <div style="margin-bottom: 12px;">
                         <label style="font-size: 13px; color: var(--text-secondary);">Frame Range (Min, Max):</label>
                         <div style="display: flex; gap: 8px; margin-top: 4px;">
-                            <input type="number" id="evalGtStart" class="search-input" style="padding: 8px 12px;" value="25">
-                            <input type="number" id="evalGtEnd" class="search-input" style="padding: 8px 12px;" value="45">
+                            <input type="number" id="evalGtStart" class="search-input" style="padding: 8px 12px;" value="200">
+                            <input type="number" id="evalGtEnd" class="search-input" style="padding: 8px 12px;" value="230">
                         </div>
                     </div>
                     <button class="btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;" onclick="runEvaluation()">Chạy Giả Lập Đánh Giá</button>
@@ -584,7 +679,7 @@
             </div>
         </div>
 
-        <!-- TAB 4: Info & Format -->
+        <!-- TAB 5: Info & Format -->
         <div id="tab-info" class="tab-content" style="display: none;">
             <div class="eval-box">
                 <div class="eval-title">Thông Tin Thể Lệ & Cấu Trúc Dữ Liệu AIC 2026 (Đợt 1)</div>
@@ -601,14 +696,28 @@
         </div>
     </div>
 
-    <script>
-        let currentKisResults = [];
+    <!-- Export Modal -->
+    <div id="exportModal" class="modal-overlay" style="display: none;">
+        <div class="modal-body">
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 18px; color: var(--accent-cyan);">Nội Dung CSV Nộp Ban Tổ Chức AIC</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Top 100 câu trả lời tốt nhất theo định dạng cuộc thi:</p>
+            <textarea id="exportTextarea" class="modal-textarea" readonly></textarea>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn-secondary" onclick="closeExportModal()">Đóng</button>
+                <button class="btn-primary" onclick="copySubmissionCSV()">Sao Chép CSV</button>
+            </div>
+        </div>
+    </div>
 
-        function switchTab(tabId) {
+    <script>
+        let currentResults = [];
+        let currentQueryType = 'textual_kis';
+
+        function switchTab(tabId, evt) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
             
-            event.target.classList.add('active');
+            if (evt) evt.target.classList.add('active');
             document.getElementById('tab-' + tabId).style.display = 'block';
         }
 
@@ -623,11 +732,12 @@
                 const res = await fetch('/api/search/kis', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: query, top_k: 50 })
+                    body: JSON.stringify({ query: query, top_k: 100 })
                 });
 
                 const data = await res.json();
-                currentKisResults = data.results;
+                currentResults = data.results;
+                currentQueryType = 'textual_kis';
 
                 document.getElementById('kisLatency').innerText = data.latency_ms + ' ms';
                 
@@ -663,6 +773,52 @@
             }
         }
 
+        async function performQA() {
+            const query = document.getElementById('qaQuery').value.trim();
+            const question = document.getElementById('qaQuestion').value.trim();
+            const answer = document.getElementById('qaAnswer').value.trim();
+
+            const grid = document.getElementById('qaResultsGrid');
+            grid.innerHTML = '<div class="loading-spinner">Đang phân tích truy vấn Q&A...</div>';
+
+            try {
+                const res = await fetch('/api/search/qa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query, question: question, answer: answer, top_k: 100 })
+                });
+
+                const data = await res.json();
+                currentResults = data.results;
+                currentQueryType = 'qa';
+
+                document.getElementById('qaLatency').innerText = data.latency_ms + ' ms';
+
+                grid.innerHTML = '';
+                data.results.forEach(r => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div>
+                            <div class="card-top">
+                                <span class="rank-badge">#${r.rank}</span>
+                                <span class="score-val">Sim: ${(r.score).toFixed(4)}</span>
+                            </div>
+                            <div class="card-title">${r.title || 'Video Frame'}</div>
+                            <div class="card-info">Đáp án chọn: <strong style="color: var(--accent-cyan);">${r.answer}</strong></div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="video-tag">${r.video_id}</span>
+                            <span class="frame-tag">Frame #${r.frame_idx}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                grid.innerHTML = '<div style="color: #ef4444; padding: 20px;">Lỗi truy xuất Q&A. Vui lòng thử lại.</div>';
+            }
+        }
+
         function addTrakeInput() {
             const container = document.getElementById('trakeInputs');
             const count = container.children.length + 1;
@@ -688,10 +844,13 @@
                 const res = await fetch('/api/search/trake', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ events: events, top_k: 20 })
+                    body: JSON.stringify({ events: events, top_k: 100 })
                 });
 
                 const data = await res.json();
+                currentResults = data.results;
+                currentQueryType = 'trake';
+
                 document.getElementById('trakeLatency').innerText = data.latency_ms + ' ms';
 
                 grid.innerHTML = '';
@@ -722,9 +881,37 @@
             }
         }
 
+        async function exportCSV(qType) {
+            if (currentResults.length === 0) {
+                alert('Vui lòng thực hiện truy xuất thông tin trước khi xuất file!');
+                return;
+            }
+
+            const res = await fetch('/api/export/submission', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query_type: qType || currentQueryType, results: currentResults })
+            });
+
+            const data = await res.json();
+            document.getElementById('exportTextarea').value = data.csv;
+            document.getElementById('exportModal').style.display = 'flex';
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+
+        function copySubmissionCSV() {
+            const textarea = document.getElementById('exportTextarea');
+            textarea.select();
+            document.execCommand('copy');
+            alert('Đã sao chép nội dung CSV vào bộ nhớ tạm!');
+        }
+
         async function runEvaluation() {
-            if (currentKisResults.length === 0) {
-                alert('Vui lòng thực hiện truy xuất Textual KIS trước để có danh sách kết quả!');
+            if (currentResults.length === 0) {
+                alert('Vui lòng thực hiện truy xuất trước để có danh sách kết quả!');
                 return;
             }
 
@@ -743,7 +930,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     query_type: queryType,
-                    submissions: currentKisResults,
+                    submissions: currentResults,
                     ground_truth: groundTruth
                 })
             });
@@ -757,7 +944,6 @@
             document.getElementById('finalScoreVal').innerText = data.final_score.toFixed(4);
         }
 
-        // Auto search on load
         window.addEventListener('DOMContentLoaded', () => {
             performKIS();
         });
