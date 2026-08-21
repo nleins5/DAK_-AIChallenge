@@ -173,6 +173,8 @@ class AICSearchEngine:
             elif query_type == "qa":
                 f_idx = item.get("frame_idx", 0)
                 ans = item.get("answer", "")
+                if not ans:
+                    ans = "answer"
                 lines.append(f"{v_id},{f_idx},{ans}")
             elif query_type == "trake":
                 frames = item.get("selected_frames", [])
