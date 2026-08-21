@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIC 2026 - Thử Thách Trí Tuệ Nhân Tạo TP.HCM (Vòng Sơ Tuyển)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --surface-card: #121824;
+            --surface-card-hover: #1a2234;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-violet: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 45%);
+        }
+
+        /* Navbar */
+        header {
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(18, 24, 36, 0.7);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 18px;
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+        }
+
+        .brand-text h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stats-badge {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-val {
+            font-weight: 700;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.1);
+        }
+
+        /* Search Panel */
+        .search-panel {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .search-box-group {
+            display: flex;
+            gap: 12px;
+            position: relative;
+        }
+
+        .search-input {
+            flex: 1;
+            background: rgba(9, 13, 22, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            color: #fff;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 0 28px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .translation-badge {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .translated-text {
+            color: var(--accent-cyan);
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        /* Results Grid */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .results-title {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .latency-tag {
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-emerald);
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            background: var(--surface-card-hover);
+            border-color: rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .rank-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--accent-cyan);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .score-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-emerald);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+        }
+
+        .video-tag {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-amber);
+            font-weight: 600;
+        }
+
+        .frame-tag {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        /* Evaluation Section */
+        .eval-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .eval-box {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+
+        .eval-title {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 16px;
+            color: var(--accent-cyan);
+        }
+
+        .metric-score-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .metric-card {
+            background: rgba(9, 13, 22, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-emerald);
+        }
+
+        .final-score-box {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid var(--accent-cyan);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .final-score-num {
+            font-size: 36px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        /* TRAKE inputs */
+        .trake-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .event-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .event-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            width: 24px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <div class="brand">
+                <div class="brand-logo">AIC</div>
+                <div class="brand-text">
+                    <h1>AIC 2026 Preliminary Retrieval</h1>
+                    <p>Cuộc Thi Trí Tuệ Nhân Tạo TP.HCM 2026</p>
+                </div>
+            </div>
+            <div class="stats-badge" id="statsBadge">
+                <div class="stat-item">Videos: <span class="stat-val" id="statVideos">873</span></div>
+                <div class="stat-item">Keyframes: <span class="stat-val" id="statFrames">177,321</span></div>
+                <div class="stat-item">Model: <span class="stat-val">CLIP-ViT-B/32</span></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('kis')">🔍 Textual KIS Search</button>
+            <button class="tab-btn" onclick="switchTab('trake')">⏱️ TRAKE Alignment</button>
+            <button class="tab-btn" onclick="switchTab('eval')">📊 Evaluation Metric Simulator</button>
+            <button class="tab-btn" onclick="switchTab('info')">📖 Challenge Rules & Data</button>
+        </div>
+
+        <!-- TAB 1: Textual KIS Search -->
+        <div id="tab-kis" class="tab-content">
+            <div class="search-panel">
+                <div class="search-box-group">
+                    <input type="text" id="kisInput" class="search-input" placeholder="Nhập mô tả sự kiện (Ví dụ: diễn giả phát biểu tại cuộc họp báo ngoài trời...)" value="diễn giả phát biểu tại cuộc họp báo ngoài trời">
+                    <button class="btn-primary" onclick="performKIS()">Truy Xuất</button>
+                </div>
+                <div class="translation-badge" id="transBadge" style="display: none;">
+                    <span>Tự động dịch sang tiếng Anh (CLIP):</span>
+                    <span class="translated-text" id="transText"></span>
+                </div>
+            </div>
+
+            <div class="results-header">
+                <div class="results-title">Kết Quả Truy Xuất (Top Ranked Frames)</div>
+                <div class="latency-tag" id="kisLatency">-- ms</div>
+            </div>
+
+            <div class="results-grid" id="kisResultsGrid">
+                <!-- Dynamic cards -->
+            </div>
+        </div>
+
+        <!-- TAB 2: TRAKE Event Alignment -->
+        <div id="tab-trake" class="tab-content" style="display: none;">
+            <div class="search-panel">
+                <h3 style="margin-bottom: 12px; font-family: 'Outfit', sans-serif;">Nhập Chuỗi Sự Kiện Theo Thời Gian (TRAKE Query)</h3>
+                <div class="trake-inputs" id="trakeInputs">
+                    <div class="event-input-row">
+                        <span class="event-num">1.</span>
+                        <input type="text" class="search-input trake-event-input" value="Bàn chân giậm nhảy rời khỏi mặt đất">
+                    </div>
+                    <div class="event-input-row">
+                        <span class="event-num">2.</span>
+                        <input type="text" class="search-input trake-event-input" value="Thân người bay qua xà ngang ở vị trí cao nhất">
+                    </div>
+                    <div class="event-input-row">
+                        <span class="event-num">3.</span>
+                        <input type="text" class="search-input trake-event-input" value="Lưng bắt đầu tiếp đất trên đệm">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary" onclick="addTrakeInput()">+ Thêm Khoảnh Khắc</button>
+                    <button class="btn-primary" style="background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));" onclick="performTRAKE()">Truy Xuất TRAKE</button>
+                </div>
+            </div>
+
+            <div class="results-header">
+                <div class="results-title">Kết Quả Căn Chỉnh Khoảnh Khắc TRAKE</div>
+                <div class="latency-tag" id="trakeLatency">-- ms</div>
+            </div>
+
+            <div class="results-grid" id="trakeResultsGrid">
+                <!-- Dynamic TRAKE cards -->
+            </div>
+        </div>
+
+        <!-- TAB 3: Evaluation Metric Simulator -->
+        <div id="tab-eval" class="tab-content" style="display: none;">
+            <div class="eval-container">
+                <div class="eval-box">
+                    <div class="eval-title">Giả Lập Thử Đáp Án (Ground Truth)</div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: var(--text-secondary);">Loại truy vấn:</label>
+                        <select id="evalQueryType" class="search-input" style="padding: 8px 12px; margin-top: 4px;" onchange="updateEvalInputs()">
+                            <option value="textual_kis">Textual KIS (video_id + frame_range)</option>
+                            <option value="qa">Q&A (video_id + frame_range + answer)</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: var(--text-secondary);">Ground Truth Video ID:</label>
+                        <input type="text" id="evalGtVideo" class="search-input" style="padding: 8px 12px; margin-top: 4px;" value="L21_V023">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: var(--text-secondary);">Frame Range (Min, Max):</label>
+                        <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <input type="number" id="evalGtStart" class="search-input" style="padding: 8px 12px;" value="25">
+                            <input type="number" id="evalGtEnd" class="search-input" style="padding: 8px 12px;" value="45">
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;" onclick="runEvaluation()">Chạy Giả Lập Đánh Giá</button>
+                </div>
+
+                <div class="eval-box">
+                    <div class="eval-title">Bảng Điểm AIC 2026 Score</div>
+                    <div class="metric-score-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">R@1</div>
+                            <div class="metric-value" id="rAt1">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">R@5</div>
+                            <div class="metric-value" id="rAt5">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">R@20</div>
+                            <div class="metric-value" id="rAt20">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">R@50</div>
+                            <div class="metric-value" id="rAt50">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">R@100</div>
+                            <div class="metric-value" id="rAt100">0.00</div>
+                        </div>
+                    </div>
+                    <div class="final-score-box">
+                        <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">FINAL SCORE</div>
+                        <div class="final-score-num" id="finalScoreVal">0.0000</div>
+                        <div style="font-size: 12px; color: var(--accent-emerald); margin-top: 4px;">Final Score = (R@1 + R@5 + R@20 + R@50 + R@100) / 5</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Info & Format -->
+        <div id="tab-info" class="tab-content" style="display: none;">
+            <div class="eval-box">
+                <div class="eval-title">Thông Tin Thể Lệ & Cấu Trúc Dữ Liệu AIC 2026 (Đợt 1)</div>
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Dữ liệu sơ tuyển Batch 1 gồm <strong>873 video</strong> với tổng cộng <strong>177,321 khung hình</strong>. Mỗi khung hình được trích xuất vector đặc trưng bằng mô hình <code>clip-ViT-B-32</code> (512 chiều).
+                </p>
+                <div style="background: rgba(9, 13, 22, 0.8); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+                    <div>● File Đặc Trưng: <code>all_clip_features.npy</code> (177,321 × 512, float32)</div>
+                    <div>● File Metadata: <code>index_metadata.json</code> (Video ID, Frame Index, YouTube Title)</div>
+                    <div>● Thư Mục Video: 873 video (L21_V001 ... L30_V100)</div>
+                    <div>● Thước đo đánh giá: R-Score và Final Score = Avg(R@1, R@5, R@20, R@50, R@100)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentKisResults = [];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabId).style.display = 'block';
+        }
+
+        async function performKIS() {
+            const query = document.getElementById('kisInput').value.trim();
+            if (!query) return;
+
+            const grid = document.getElementById('kisResultsGrid');
+            grid.innerHTML = '<div class="loading-spinner">Đang tìm kiếm qua 177,321 khung hình...</div>';
+
+            try {
+                const res = await fetch('/api/search/kis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query, top_k: 50 })
+                });
+
+                const data = await res.json();
+                currentKisResults = data.results;
+
+                document.getElementById('kisLatency').innerText = data.latency_ms + ' ms';
+                
+                if (data.translated_query && data.translated_query.toLowerCase() !== query.toLowerCase()) {
+                    document.getElementById('transBadge').style.display = 'flex';
+                    document.getElementById('transText').innerText = '"' + data.translated_query + '"';
+                } else {
+                    document.getElementById('transBadge').style.display = 'none';
+                }
+
+                grid.innerHTML = '';
+                data.results.forEach(r => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div>
+                            <div class="card-top">
+                                <span class="rank-badge">#${r.rank}</span>
+                                <span class="score-val">Sim: ${(r.score).toFixed(4)}</span>
+                            </div>
+                            <div class="card-title">${r.title || 'Video Frame'}</div>
+                            <div class="card-info">Kênh: ${r.channel || 'HTV Sports / General'}</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="video-tag">${r.video_id}</span>
+                            <span class="frame-tag">Frame #${r.frame_idx}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                grid.innerHTML = '<div style="color: #ef4444; padding: 20px;">Lỗi truy xuất dữ liệu. Vui lòng thử lại.</div>';
+            }
+        }
+
+        function addTrakeInput() {
+            const container = document.getElementById('trakeInputs');
+            const count = container.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'event-input-row';
+            row.innerHTML = `
+                <span class="event-num">${count}.</span>
+                <input type="text" class="search-input trake-event-input" placeholder="Mô tả khoảnh khắc tiếp theo...">
+            `;
+            container.appendChild(row);
+        }
+
+        async function performTRAKE() {
+            const inputs = document.querySelectorAll('.trake-event-input');
+            const events = Array.from(inputs).map(inp => inp.value.trim()).filter(val => val.length > 0);
+            
+            if (events.length === 0) return;
+
+            const grid = document.getElementById('trakeResultsGrid');
+            grid.innerHTML = '<div class="loading-spinner">Đang căn chỉnh chuỗi khoảnh khắc...</div>';
+
+            try {
+                const res = await fetch('/api/search/trake', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ events: events, top_k: 20 })
+                });
+
+                const data = await res.json();
+                document.getElementById('trakeLatency').innerText = data.latency_ms + ' ms';
+
+                grid.innerHTML = '';
+                data.results.forEach((r, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    const framesStr = r.selected_frames.map((f, i) => `E${i+1}: #${f}`).join(' | ');
+                    card.innerHTML = `
+                        <div>
+                            <div class="card-top">
+                                <span class="rank-badge">Top ${idx+1} Video</span>
+                                <span class="score-val">Seq Score: ${(r.score).toFixed(4)}</span>
+                            </div>
+                            <div class="card-title">${r.title || r.video_id}</div>
+                            <div class="card-info" style="color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace; font-size: 12px; margin-top: 8px;">
+                                ${framesStr}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="video-tag">${r.video_id}</span>
+                            <span class="frame-tag">${r.author || 'HTV Sports'}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                grid.innerHTML = '<div style="color: #ef4444; padding: 20px;">Lỗi truy xuất TRAKE. Vui lòng thử lại.</div>';
+            }
+        }
+
+        async function runEvaluation() {
+            if (currentKisResults.length === 0) {
+                alert('Vui lòng thực hiện truy xuất Textual KIS trước để có danh sách kết quả!');
+                return;
+            }
+
+            const queryType = document.getElementById('evalQueryType').value;
+            const gtVideo = document.getElementById('evalGtVideo').value.trim();
+            const gtStart = parseInt(document.getElementById('evalGtStart').value);
+            const gtEnd = parseInt(document.getElementById('evalGtEnd').value);
+
+            const groundTruth = {
+                video_id: gtVideo,
+                frame_range: [gtStart, gtEnd]
+            };
+
+            const res = await fetch('/api/evaluate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query_type: queryType,
+                    submissions: currentKisResults,
+                    ground_truth: groundTruth
+                })
+            });
+
+            const data = await res.json();
+            document.getElementById('rAt1').innerText = data.r_at_k['R@1'].toFixed(2);
+            document.getElementById('rAt5').innerText = data.r_at_k['R@5'].toFixed(2);
+            document.getElementById('rAt20').innerText = data.r_at_k['R@20'].toFixed(2);
+            document.getElementById('rAt50').innerText = data.r_at_k['R@50'].toFixed(2);
+            document.getElementById('rAt100').innerText = data.r_at_k['R@100'].toFixed(2);
+            document.getElementById('finalScoreVal').innerText = data.final_score.toFixed(4);
+        }
+
+        // Auto search on load
+        window.addEventListener('DOMContentLoaded', () => {
+            performKIS();
+        });
+    </script>
+</body>
+</html>

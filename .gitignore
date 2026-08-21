@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.venv/
+env/
+venv/
+ENV/
+
+# Large dataset files & generated matrices (>100MB)
+data/*.npy
+data/index_metadata.json
+!data/.gitkeep
+
+# Operating system / IDE
+.DS_Store
+.vscode/
+.idea/
