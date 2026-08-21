@@ -15,10 +15,9 @@ MEDIA_INFO_DIR = os.path.join(DOWNLOADS_DIR, "media-info")
 
 
 def build_dataset_index():
-    print("[+] Building vector index for AIC2026 Batch 1 dataset...")
+    print("Building vector index for dataset...")
     start_time = time.time()
 
-    # load youtube metadata
     media_metadata = {}
     if os.path.exists(MEDIA_INFO_DIR):
         json_files = glob.glob(os.path.join(MEDIA_INFO_DIR, "*.json"))
@@ -41,7 +40,7 @@ def build_dataset_index():
                     }
             except Exception:
                 pass
-    print(f"[+] Loaded metadata for {len(media_metadata)} videos.")
+    print(f"Loaded metadata for {len(media_metadata)} videos.")
 
     feature_vectors = []
     index_metadata = []
@@ -50,7 +49,7 @@ def build_dataset_index():
     with zipfile.ZipFile(ZIP_PATH, "r") as z:
         file_names = sorted([f for f in z.namelist() if f.endswith(".npy")])
         total_files = len(file_names)
-        print(f"[+] Found {total_files} feature files (.npy).")
+        print(f"Found {total_files} feature files (.npy).")
 
         global_counter = 0
         for i, fname in enumerate(file_names):
@@ -60,7 +59,6 @@ def build_dataset_index():
             data_bytes = z.read(fname)
             arr = np.load(io.BytesIO(data_bytes)).astype(np.float32)
 
-            # L2 normalize vectors
             norms = np.linalg.norm(arr, axis=1, keepdims=True)
             norms[norms == 0] = 1.0
             arr_norm = arr / norms
@@ -94,11 +92,10 @@ def build_dataset_index():
             }
 
             if (i + 1) % 250 == 0 or (i + 1) == total_files:
-                print(f"    - Processed {i+1}/{total_files} videos ({global_counter} keyframes)...")
+                print(f"  Processed {i+1}/{total_files} videos ({global_counter} keyframes)...")
 
-    # save numpy matrix and metadata
     full_matrix = np.array(feature_vectors, dtype=np.float32)
-    print(f"[+] Final matrix shape: {full_matrix.shape}")
+    print(f"Final matrix shape: {full_matrix.shape}")
 
     os.makedirs(DATA_DIR, exist_ok=True)
     np.save(os.path.join(DATA_DIR, "all_clip_features.npy"), full_matrix)
@@ -110,8 +107,9 @@ def build_dataset_index():
         json.dump(video_summary, f, ensure_ascii=False, indent=2)
 
     elapsed = time.time() - start_time
-    print(f"[+] Index build finished in {elapsed:.2f}s!")
+    print(f"Index build finished in {elapsed:.2f}s!")
 
 
 if __name__ == "__main__":
     build_dataset_index()
+

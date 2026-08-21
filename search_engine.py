@@ -13,7 +13,6 @@ DATA_DIR = os.path.join(PROJECT_DIR, "data")
 class AICSearchEngine:
     def __init__(self):
         self.device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-        print(f"[+] Initializing search engine on device: {self.device}")
 
         model_name = "openai/clip-vit-base-patch32"
         self.processor = AutoProcessor.from_pretrained(model_name)
@@ -28,7 +27,6 @@ class AICSearchEngine:
             raise FileNotFoundError("Index files missing. Run build_index.py first.")
 
         self.features_matrix = np.load(matrix_path).astype(np.float32)
-        print(f"[+] Loaded feature matrix: {self.features_matrix.shape}")
 
         with open(metadata_path, "r", encoding="utf-8") as f:
             self.metadata = json.load(f)
@@ -67,7 +65,6 @@ class AICSearchEngine:
         en_text = self.translate_query(query_text)
         query_vec = self.encode_text(en_text)
 
-        # Dot product with pre-normalized matrix
         scores = np.dot(self.features_matrix, query_vec)
 
         if filter_author:
@@ -118,7 +115,6 @@ class AICSearchEngine:
 
             event_frame_sims = [np.dot(v_matrix, vec) for vec in event_vecs]
 
-            # Monotonic frame selection (t_1 < t_2 < ... < t_N)
             selected_frames = []
             curr_min_f = 0
             seq_score = 0.0
@@ -235,3 +231,4 @@ class AICSearchEngine:
             "final_score": round(final_score, 4),
             "individual_r_scores": r_scores[:100]
         }
+

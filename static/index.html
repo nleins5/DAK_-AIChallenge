@@ -519,6 +519,7 @@
             <button class="tab-btn" onclick="switchTab('qa', event)">❓ Q&A Search</button>
             <button class="tab-btn" onclick="switchTab('trake', event)">⏱️ TRAKE Alignment</button>
             <button class="tab-btn" onclick="switchTab('eval', event)">📊 Evaluation Metric Simulator</button>
+            <button class="tab-btn" onclick="switchTab('sub', event)">📦 Nộp Bài (Submission ZIP)</button>
             <button class="tab-btn" onclick="switchTab('info', event)">📖 Challenge Rules & Data</button>
         </div>
 
@@ -538,7 +539,10 @@
             <div class="results-header">
                 <div class="results-title">
                     <span>Kết Quả Truy Xuất (Top Ranked Frames)</span>
-                    <button class="btn-secondary" onclick="exportCSV('textual_kis')">📥 Xuất File CSV Nộp BTC (Top 100)</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-secondary" onclick="exportCSV('textual_kis')">📋 Xem CSV</button>
+                        <button class="btn-primary" style="font-size: 13px; padding: 6px 14px; background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));" onclick="saveToSubmissionFolder('textual_kis')">💾 Lưu vào submission/</button>
+                    </div>
                 </div>
                 <div class="latency-tag" id="kisLatency">-- ms</div>
             </div>
@@ -573,7 +577,10 @@
             <div class="results-header">
                 <div class="results-title">
                     <span>Kết Quả Q&A (Top Ranked & Answered)</span>
-                    <button class="btn-secondary" onclick="exportCSV('qa')">📥 Xuất File CSV Nộp BTC (Top 100)</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-secondary" onclick="exportCSV('qa')">📋 Xem CSV</button>
+                        <button class="btn-primary" style="font-size: 13px; padding: 6px 14px; background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));" onclick="saveToSubmissionFolder('qa')">💾 Lưu vào submission/</button>
+                    </div>
                 </div>
                 <div class="latency-tag" id="qaLatency">-- ms</div>
             </div>
@@ -610,7 +617,10 @@
             <div class="results-header">
                 <div class="results-title">
                     <span>Kết Quả Căn Chỉnh Khoảnh Khắc TRAKE</span>
-                    <button class="btn-secondary" onclick="exportCSV('trake')">📥 Xuất File CSV Nộp BTC (Top 100)</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-secondary" onclick="exportCSV('trake')">📋 Xem CSV</button>
+                        <button class="btn-primary" style="font-size: 13px; padding: 6px 14px; background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));" onclick="saveToSubmissionFolder('trake')">💾 Lưu vào submission/</button>
+                    </div>
                 </div>
                 <div class="latency-tag" id="trakeLatency">-- ms</div>
             </div>
@@ -679,6 +689,40 @@
             </div>
         </div>
 
+        <!-- TAB 5: Submission Package Manager -->
+        <div id="tab-sub" class="tab-content" style="display: none;">
+            <div class="eval-container" style="grid-template-columns: 1fr;">
+                <div class="eval-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div>
+                            <div class="eval-title" style="margin-bottom: 4px;">📦 Quản Lý Thư Mục Nộp Bài (submission/)</div>
+                            <p style="font-size: 13px; color: var(--text-secondary);">
+                                Đóng gói các file <code>.csv</code> kết quả truy xuất cho từng câu hỏi (Query ID) để nộp cho BTC AIC 2026.
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-secondary" onclick="loadSubmissionList()">🔄 Làm Mới</button>
+                            <button class="btn-secondary" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #f87171;" onclick="clearSubmissions()">🧹 Xóa Thư Mục</button>
+                            <a href="/api/submission/download-zip" class="btn-primary" style="text-decoration: none; background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));" download="submission.zip">
+                                📥 Tải File submission.zip
+                            </a>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(9, 13, 22, 0.8); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; font-weight: 600; font-size: 13px; color: var(--text-secondary);">
+                            <span>Tên File CSV (Query ID)</span>
+                            <span>Kích Thước</span>
+                            <span>Thời Gian Cập Nhật</span>
+                        </div>
+                        <div id="submissionFileList" style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="color: var(--text-secondary); text-align: center; padding: 20px;">Đang tải danh sách file...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- TAB 5: Info & Format -->
         <div id="tab-info" class="tab-content" style="display: none;">
             <div class="eval-box">
@@ -719,6 +763,10 @@
             
             if (evt) evt.target.classList.add('active');
             document.getElementById('tab-' + tabId).style.display = 'block';
+
+            if (tabId === 'sub') {
+                loadSubmissionList();
+            }
         }
 
         async function performKIS() {
@@ -942,6 +990,76 @@
             document.getElementById('rAt50').innerText = data.r_at_k['R@50'].toFixed(2);
             document.getElementById('rAt100').innerText = data.r_at_k['R@100'].toFixed(2);
             document.getElementById('finalScoreVal').innerText = data.final_score.toFixed(4);
+        }
+
+        async function saveToSubmissionFolder(qType) {
+            if (currentResults.length === 0) {
+                alert('Vui lòng thực hiện truy xuất kết quả trước khi lưu!');
+                return;
+            }
+            const targetType = qType || currentQueryType;
+            const defaultId = targetType + '_01';
+            const queryId = prompt('Nhập Query ID hoặc tên file CSV (ví dụ: query_01, kis_01, qa_01):', defaultId);
+            if (!queryId || !queryId.trim()) return;
+
+            try {
+                const res = await fetch('/api/submission/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query_id: queryId.trim(),
+                        query_type: targetType,
+                        results: currentResults
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    alert(`[✓] Đã lưu thành công file submission/${data.filename}`);
+                    loadSubmissionList();
+                } else {
+                    alert('Lỗi lưu file: ' + (data.detail || 'Không xác định'));
+                }
+            } catch (err) {
+                alert('Có lỗi xảy ra khi kết nối server!');
+            }
+        }
+
+        async function loadSubmissionList() {
+            const listContainer = document.getElementById('submissionFileList');
+            if (!listContainer) return;
+            try {
+                const res = await fetch('/api/submission/list');
+                const data = await res.json();
+                if (data.files.length === 0) {
+                    listContainer.innerHTML = '<div style="color: var(--text-secondary); text-align: center; padding: 20px;">Chưa có file CSV nào trong thư mục submission/. Hãy lưu kết quả từ các tab KIS, Q&A hoặc TRAKE.</div>';
+                    return;
+                }
+                listContainer.innerHTML = '';
+                data.files.forEach(f => {
+                    const item = document.createElement('div');
+                    item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 6px; font-family: "JetBrains Mono", monospace; font-size: 13px;';
+                    item.innerHTML = `
+                        <span style="color: var(--accent-cyan); font-weight: 600;">📄 ${f.name}</span>
+                        <span style="color: var(--text-secondary);">${(f.size_bytes / 1024).toFixed(2)} KB</span>
+                        <span style="color: var(--text-secondary); font-size: 12px;">${f.modified}</span>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            } catch (err) {
+                listContainer.innerHTML = '<div style="color: #ef4444; text-align: center; padding: 20px;">Lỗi tải danh sách file.</div>';
+            }
+        }
+
+        async function clearSubmissions() {
+            if (!confirm('Bạn có chắc chắn muốn xóa toàn bộ các file CSV trong thư mục submission/ không?')) return;
+            try {
+                const res = await fetch('/api/submission/clear', { method: 'POST' });
+                const data = await res.json();
+                alert(data.message || 'Đã dọn dẹp thư mục.');
+                loadSubmissionList();
+            } catch (err) {
+                alert('Lỗi dọn dẹp thư mục!');
+            }
         }
 
         window.addEventListener('DOMContentLoaded', () => {

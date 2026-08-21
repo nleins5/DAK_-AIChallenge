@@ -1,12 +1,23 @@
 import os
+import time
+import shutil
 from contextlib import asynccontextmanager
+from typing import List, Optional, Dict, Any
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from typing import List, Optional, Dict, Any
 
 from search_engine import AICSearchEngine
+from pack_submission import (
+    save_query_csv,
+    package_submission_zip,
+    clear_submissions,
+    SUBMISSION_DIR,
+    ZIP_OUTPUT_PATH,
+    create_submission_folder,
+)
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(PROJECT_DIR, "static")
@@ -23,7 +34,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="AIC 2026 Preliminary Search API",
+    title="AIC Video Search API",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -50,6 +61,12 @@ class QARequest(BaseModel):
     top_k: Optional[int] = 100
 
 
+class SaveSubmissionRequest(BaseModel):
+    query_id: str
+    query_type: str
+    results: List[Dict[str, Any]]
+
+
 class ExportRequest(BaseModel):
     query_type: str
     results: List[Dict[str, Any]]
@@ -66,7 +83,7 @@ def read_root():
     index_path = os.path.join(STATIC_DIR, "index.html")
     if os.path.exists(index_path):
         return FileResponse(index_path)
-    return "<h3>AIC 2026 Video Retrieval Backend Running</h3>"
+    return "<h3>AIC Video Search Engine</h3>"
 
 
 @app.post("/api/search/kis")
@@ -96,6 +113,43 @@ def export_submission(req: ExportRequest):
     return {"query_type": req.query_type, "count": len(req.results[:100]), "csv": csv_content}
 
 
+@app.post("/api/submission/save")
+def save_submission(req: SaveSubmissionRequest):
+    csv_content = AICSearchEngine.format_submission_csv(req.results, query_type=req.query_type)
+    file_path = save_query_csv(req.query_id, csv_content)
+    return {"status": "ok", "filename": os.path.basename(file_path), "path": file_path}
+
+
+@app.get("/api/submission/list")
+def list_submissions():
+    create_submission_folder()
+    files = []
+    if os.path.exists(SUBMISSION_DIR):
+        for fname in sorted(os.listdir(SUBMISSION_DIR)):
+            if fname.endswith(".csv"):
+                fpath = os.path.join(SUBMISSION_DIR, fname)
+                files.append({
+                    "name": fname,
+                    "size_bytes": os.path.getsize(fpath),
+                    "modified": time.ctime(os.path.getmtime(fpath))
+                })
+    return {"count": len(files), "files": files}
+
+
+@app.get("/api/submission/download-zip")
+def download_submission_zip():
+    zip_path = package_submission_zip()
+    if not os.path.exists(zip_path):
+        raise HTTPException(status_code=500, detail="Failed to create zip file")
+    return FileResponse(zip_path, filename="submission.zip", media_type="application/zip")
+
+
+@app.post("/api/submission/clear")
+def clear_submission_folder():
+    clear_submissions()
+    return {"status": "ok", "message": "Cleared submission folder"}
+
+
 @app.post("/api/evaluate")
 def evaluate_submission(req: EvalRequest):
     return engine.calculate_final_score(req.submissions, req.ground_truth, req.query_type)
@@ -115,10 +169,11 @@ def get_stats():
         "total_keyframes": engine.features_matrix.shape[0],
         "feature_dim": engine.features_matrix.shape[1],
         "device": str(engine.device),
-        "batch": "AIC 2026 Preliminaries Batch 1 (873 videos)"
+        "batch": "AIC Preliminaries Batch 1"
     }
 
 
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
+
