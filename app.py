@@ -1,5 +1,5 @@
 import os
-import json
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -10,76 +10,78 @@ from search_engine import AICSearchEngine
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(PROJECT_DIR, "static")
-DATA_DIR = os.path.join(PROJECT_DIR, "data")
-KEYFRAMES_DIR = "/Users/lananh/Downloads/keyframes"
-
-os.makedirs(STATIC_DIR, exist_ok=True)
-
-app = FastAPI(title="AIC 2026 Video Retrieval System", version="1.0.0")
-
-# Mount keyframes directory to serve keyframe images directly
-if os.path.exists(KEYFRAMES_DIR):
-    app.mount("/keyframes", StaticFiles(directory=KEYFRAMES_DIR), name="keyframes")
+KEYFRAMES_DIR = os.path.expanduser("~/Downloads/keyframes")
 
 engine = None
 
-@app.on_event("startup")
-def startup_event():
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     global engine
     engine = AICSearchEngine()
+    yield
 
-class KISQueryRequest(BaseModel):
+
+app = FastAPI(
+    title="AIC 2026 Preliminary Search API",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+if os.path.exists(KEYFRAMES_DIR):
+    app.mount("/keyframes", StaticFiles(directory=KEYFRAMES_DIR), name="keyframes")
+
+
+class KISRequest(BaseModel):
     query: str
     top_k: Optional[int] = 100
     filter_author: Optional[str] = None
 
-class QAQueryRequest(BaseModel):
-    query: str
-    question: str
-    top_k: Optional[int] = 100
 
-class TRAKEQueryRequest(BaseModel):
+class TRAKERequest(BaseModel):
     events: List[str]
     top_k: Optional[int] = 100
 
+
 class EvalRequest(BaseModel):
-    query_type: str # 'textual_kis', 'qa', 'trake'
+    query_type: str
     submissions: List[Dict[str, Any]]
     ground_truth: Dict[str, Any]
 
+
 @app.get("/", response_class=HTMLResponse)
 def read_root():
-    index_file = os.path.join(STATIC_DIR, "index.html")
-    if os.path.exists(index_file):
-        return FileResponse(index_file)
-    return "<h1>AIC 2026 Video Retrieval System API is Running!</h1>"
+    index_path = os.path.join(STATIC_DIR, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    return "<h3>AIC 2026 Video Retrieval Backend Running</h3>"
+
 
 @app.post("/api/search/kis")
-def search_kis(req: KISQueryRequest):
-    if not req.query.strip():
-        raise HTTPException(status_code=400, detail="Query string cannot be empty")
+def search_kis(req: KISRequest):
+    if not req.query or not req.query.strip():
+        raise HTTPException(status_code=400, detail="Query cannot be empty")
     return engine.search_textual_kis(req.query, top_k=req.top_k, filter_author=req.filter_author)
 
+
 @app.post("/api/search/trake")
-def search_trake(req: TRAKEQueryRequest):
-    if not req.events or len(req.events) == 0:
-        raise HTTPException(status_code=400, detail="Event descriptions list cannot be empty")
+def search_trake(req: TRAKERequest):
+    if not req.events:
+        raise HTTPException(status_code=400, detail="Event list cannot be empty")
     return engine.search_trake(req.events, top_k=req.top_k)
+
 
 @app.post("/api/evaluate")
 def evaluate_submission(req: EvalRequest):
-    eval_res = engine.calculate_final_score(req.submissions, req.ground_truth, req.query_type)
-    return eval_res
+    return engine.calculate_final_score(req.submissions, req.ground_truth, req.query_type)
+
 
 @app.get("/api/video/{video_id}")
-def get_video_info(video_id: str):
+def get_video(video_id: str):
     if video_id not in engine.video_summary:
-        raise HTTPException(status_code=404, detail=f"Video ID '{video_id}' not found")
-    summary = engine.video_summary[video_id]
-    return {
-        "video_id": video_id,
-        "summary": summary
-    }
+        raise HTTPException(status_code=404, detail="Video not found")
+    return {"video_id": video_id, "summary": engine.video_summary[video_id]}
+
 
 @app.get("/api/stats")
 def get_stats():
@@ -90,6 +92,7 @@ def get_stats():
         "device": str(engine.device),
         "batch": "AIC 2026 Preliminaries Batch 1 (873 videos)"
     }
+
 
 if __name__ == "__main__":
     import uvicorn
